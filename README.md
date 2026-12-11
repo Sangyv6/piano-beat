@@ -89,11 +89,10 @@ git add -A; git commit -m "改了什么"; git push
 ├─ assets\                       ← 运行依赖，部署必须随 html 一起
 │   ├─ js\  songs.js（曲库 5.3MB，自动生成） / audios.js（12 首原声）
 │   └─ img\ hero.jpg（主视觉） / bg_*.jpg（8 张兜底背景）
-├─ 文档\
+└─ 文档\
 │   ├─ 功能实现与修改记录.md     ← 功能落点、玩法参数、迭代简史、待办
 │   ├─ UI优化说明.md             ← 视觉体系、关键改动、踩坑与验收
 │   └─ 截图\                     ← 当前版封面（桌面 / 手机）
-└─ 工具\手机预览.html            ← 390×844 三屏并排，验手机布局
 ```
 
 | 想找什么 | 去哪里 |
@@ -111,16 +110,15 @@ git add -A; git commit -m "改了什么"; git push
 | 根目录 | 只有 `琴键.html` 和 `README.md` | 临时稿、备份、截图、调试脚本 |
 | `assets\js\` | 运行时脚本 `songs.js`、`audios.js` | 构建脚本、旧版曲库、`.bak` |
 | `assets\img\` | 运行时图片 `hero.jpg`、`bg_*.jpg` | 未压缩原图、参考图、生成废稿 |
-| `文档\` | 三份 MD + `截图\` | 过程稿、旧版说明、过期截图 |
-| `工具\` | `手机预览.html` 这类可复用自检工具 | 一次性调试页、探针页 |
+| `文档\` | 三份 MD + `截图\` | 过程稿、旧版说明、过期截图、调试页 |
 
-新增文件先判断「页面运行要不要它」：要 → 进 `assets\js\` 或 `assets\img\` 并在 `琴键.html` 里引用；不要但值得留 → 放 `文档\` 或 `工具\`；其余不留。
+新增文件先判断「页面运行要不要它」：要 → 进 `assets\js\` 或 `assets\img\` 并在 `琴键.html` 里引用；不要但值得留 → 放 `文档\`；其余不留。
 
 ### 7.2 移动或改名要同步三条引用链
 
 1. `琴键.html` 的 `<script src>`、`<img src>`、CSS `url()`；
 2. `assets\js\songs.js`、`audios.js` 里的 `assets/img/bg_*.jpg`（1304 + 12 处，重新生成曲库也要用这个前缀）；
-3. 三份 MD 的路径描述 + `工具\手机预览.html` 的 iframe 地址。
+3. 三份 MD 的路径描述与目录树。
 
 自检：`node --check` 两个 js；`琴键.html` 里每个相对路径 `Test-Path` 为真；headless 开封面页与游戏页，控制台无 `404` / `Failed to load`。
 
@@ -134,4 +132,4 @@ git add -A; git commit -m "改了什么"; git push
 
 ### 7.4 部署前提
 
-部署只需 `琴键.html` + `assets\`，相对位置不变；`README.md`、`文档\`、`工具\` 不打包。
+部署只需 `琴键.html` + `assets\`，相对位置不变；`README.md`、`文档\` 不打包。
