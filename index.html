@@ -1226,11 +1226,43 @@ function hydrateSong(s){
   return s;
 }
 (window.SONGLIB||[]).forEach(m=>{
-  if(!m || !(m.raw || m.notes) || (m.cnt||0) < 20) return;
+  if(!m || (m.p == null && !m.notes) || (m.cnt||0) < 20) return;   // 索引里没有 raw 了，靠 p 判断有没有谱面
   SONGS.push({ id:m.id, title:m.title, sub:m.sub, diff:m.diff, bpm:60, tail:m.sec,
     bg:m.bg, accent:m.accent, veil:m.veil, pos:m.pos, notes:null, raw:m.raw || m.notes, skip:0,
-    sec:m.sec, cnt:m.cnt, midi:true, band:m.band ? 1 : 0, tag:m.tag || '古典', art:m.art || '' });
+    sec:m.sec, cnt:m.cnt, midi:true, band:m.band ? 1 : 0, tag:m.tag || '古典', art:m.art || '', p:m.p });
 });
+
+/* 谱面分片：曲库索引里只有元信息，每首的谱面放在 assets/js/lib/pXX.js
+   点到哪首才加载哪一片（约 260KB / gzip 75KB），首屏不再拖 5MB */
+const PB_PARTS = {};
+function partURL(p){ return 'assets/js/lib/p' + String(p).padStart(2,'0') + '.js'; }
+function loadPart(p){
+  if(p == null) return Promise.resolve();
+  if(PB_PARTS[p]) return PB_PARTS[p];
+  const pr = new Promise((res, rej)=>{
+    const el = document.createElement('script');
+    el.src = partURL(p); el.async = true;
+    el.onload = ()=> res();
+    el.onerror = ()=>{ delete PB_PARTS[p]; rej(new Error('part ' + p)); };
+    document.head.appendChild(el);
+  });
+  PB_PARTS[p] = pr;
+  return pr;
+}
+/* 拿不到谱面就别硬开打，先把这一片下载下来再继续 */
+function ensureNotes(cb){
+  const s = cur();
+  if(!s || s.notes || !s.midi || s.raw || s.p == null){ cb(); return; }
+  toast('正在载入谱面…');
+  loadPart(s.p).then(()=>{
+    s.raw = (window.PBN && window.PBN[s.p] && window.PBN[s.p][s.id]) || null;
+    hydrateSong(s);
+    if(!s.notes) s.notes = [];
+    cb();
+  }).catch(()=>{
+    toast('谱面加载失败，请检查网络后重试');
+  });
+}
 
 /* 原声曲目（真实录音）排在最前，打开就能听歌 */
 (window.AUDIOSONGS||[]).slice().reverse().forEach(m=>{
@@ -1597,7 +1629,8 @@ const LANE_COLORS = ['#8FD3F4','#A9E5C6','#F2D28E','#F2A9A9','#C6B6F2','#9FE4EA'
 function buildChart(song, lanes){
   const step = 0.25;
   const groups = new Map();
-  for(const n of song.notes){
+  const src = song.notes || [];          // 谱面分片还没到位时留空，别让整页崩掉
+  for(const n of src){
     if(n.t < song.skip) continue;
     if(n.n >= 91) continue;              // 打击乐只发声，不进谱面
     const q = Math.round(n.t/step)*step;
@@ -2497,6 +2530,8 @@ function resetRound(){
 /* 选曲 / 重开 / 再来一次统一入口：先走倒计时，不立刻开打 */
 function startSong(autoplay){
   if(G.counting) return;
+  const s = cur();
+  if(s && s.midi && !s.notes && !s.raw){ ensureNotes(()=>startSong(autoplay)); return; }
   if(G.noCountdown){ startSongNow(); return; }
   startCountdown();
 }
@@ -2547,6 +2582,10 @@ function finishCountdown(){
 /* 倒计时结束后才真正开时钟 / 播音频 */
 function startSongNow(){
   const song = cur();
+  if(!song.notes){
+    if(song.midi && !song.raw){ G.counting = false; ensureNotes(()=>startSongNow()); return; }
+    song.notes = [];
+  }
   G.offset = startOffset();
   G.t0 = (AudioEng.ctx ? AudioEng.ctx.currentTime : 0) + .12;
   G.playing = true; G.paused = false; G.finished = false;
@@ -2807,7 +2846,6 @@ function coverTint(s){ return `hsl(${hueOf(s.title || s.id)} 40% 22%)`; }
 function applySong(i, autoplay){
   G.songIdx = i;
   const s = cur();
-  hydrateSong(s);
   document.documentElement.style.setProperty('--accent', s.accent);
   document.documentElement.style.setProperty('--veil', s.veil);
   document.getElementById('songTitle').textContent = s.title;
@@ -2824,11 +2862,17 @@ function applySong(i, autoplay){
   requestAnimationFrame(()=>{ nxt.classList.add('on'); prv.classList.remove('on'); });
   bgFlip = !bgFlip;
 
-  if(document.getElementById('drawer').classList.contains('open')) renderList();
-  if(autoplay){ startSong(); }
-  else { G.finished = false; G.playing = false; G.pausedAt = secOf(s.skip, s); rebuildChart(); G.score=0; G.combo=0; G.maxCombo=0;
-         G.counts={perfect:0,great:0,good:0,miss:0}; updateHud();
-         Orig.stop(); Orig.attach(s.aud || null); G.useOrig = !!s.aud && G.sound !== 'piano'; }
+  const after = ()=>{
+    hydrateSong(s);
+    if(document.getElementById('drawer').classList.contains('open')) renderList();
+    if(autoplay){ startSong(); }
+    else { G.finished = false; G.playing = false; G.pausedAt = secOf(s.skip, s); rebuildChart(); G.score=0; G.combo=0; G.maxCombo=0;
+           G.counts={perfect:0,great:0,good:0,miss:0}; updateHud();
+           Orig.stop(); Orig.attach(s.aud || null); G.useOrig = !!s.aud && G.sound !== 'piano'; }
+  };
+  // 谱面还在分片里就先拉下来（标题 / 背景已经先更新，不会白屏）
+  if(s.midi && !s.notes && !s.raw){ ensureNotes(()=>{ if(G.songIdx === i) after(); }); }
+  else after();
 }
 
 function renderList(){
@@ -3311,6 +3355,8 @@ function openSelect(){
   }
   buildSelGrid();
   document.getElementById('select').classList.add('on');
+  // 进了选曲页再悄悄预取第一片，用户在列表里点第一首时基本已经下好
+  setTimeout(()=>{ try{ loadPart(0); }catch(e){} }, 600);
 }
 function closeSelect(){
   document.getElementById('select').classList.remove('on');
