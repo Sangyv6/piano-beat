@@ -2837,10 +2837,20 @@ let bgFlip = false;
 function hueOf(str){ let h=7; const s=String(str||'x'); for(let i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%360; return h; }
 function coverURL(s){ return s.art ? s.art : ''; }
 function coverCSS(s){
-  if(s.art) return `url('${s.art}')`;
+  if(s.art) return `url('${artSized(s.art, coverPx())}')`;
   if(s.bg) return `url('${s.bg}')`;
   const h = hueOf(s.title || s.id);
   return `linear-gradient(160deg,hsl(${h} 46% 38%),hsl(${(h+38)%360} 52% 23%) 60%,hsl(${(h+72)%360} 46% 14%))`;
+}
+/* 网易云封面支持 ?param=NNNyNNN 取缩图：卡片用 200/300，全屏底图用 400，别把 500KB 原图往回拖 */
+function artSized(url, px){
+  if(!url) return '';
+  const tag = 'param=' + px + 'y' + px;
+  if(/[?&]param=[^&]*/.test(url)) return url.replace(/([?&])param=[^&]*/, '$1' + tag);
+  return url + (url.indexOf('?') < 0 ? '?' : '&') + tag;
+}
+function coverPx(){
+  try{ return window.matchMedia('(max-width:640px)').matches ? 200 : 300; }catch(e){ return 300; }
 }
 function coverTint(s){ return `hsl(${hueOf(s.title || s.id)} 40% 22%)`; }
 function applySong(i, autoplay){
@@ -2856,7 +2866,7 @@ function applySong(i, autoplay){
   const a = document.getElementById('bgA'), b = document.getElementById('bgB');
   const nxt = bgFlip ? a : b, prv = bgFlip ? b : a;
   const useArt = !!s.art;
-  nxt.style.backgroundImage = useArt ? `url("${s.art}")` : `url("${s.bg}")`;
+  nxt.style.backgroundImage = useArt ? `url("${artSized(s.art, 400)}")` : `url("${s.bg}")`;
   nxt.style.backgroundPosition = useArt ? 'center' : (s.pos || 'center');
   nxt.classList.toggle('artbg', useArt);
   requestAnimationFrame(()=>{ nxt.classList.add('on'); prv.classList.remove('on'); });
