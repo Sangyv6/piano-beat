@@ -1609,7 +1609,7 @@ const G = {
   fast:0, late:0, holdSparkT:0,
   particles:[], rings:[], beams:{}, judge:null, comboT:0,
   flashes:[], pressed:{}, pressT:{}, down:{}, ptrs:{},
-  counting:false, countPhase:'', countLeft:0, noCountdown:false,
+  counting:false, countPhase:'', countLeft:0, noCountdown:false, countT0:0, countTimer:0, pw0:0,
   silentPause:false, debug:false
 };
 /* 开局缓冲：倒计时 3 秒 + 「开 始」提示；结束后琴块从画面顶端缓降入场 */
@@ -1619,7 +1619,11 @@ const bps = () => cur().bpm/60;
 
 function nowT(){
   if(!G.playing || !AudioEng.ctx) return G.pausedAt || 0;
-  return (AudioEng.ctx.currentTime - G.t0) + G.offset;
+  /* 音频上下文被系统挂起时 currentTime 会定住，这时退回真实时钟，避免整局卡死 */
+  const adv = AudioEng.ctx.state === 'running'
+    ? (AudioEng.ctx.currentTime - G.t0)
+    : (performance.now() - G.pw0)/1000;
+  return adv + G.offset;
 }
 const secOf = (beat, song) => beat / ((song||cur()).bpm/60);
 
@@ -2539,6 +2543,9 @@ function startCountdown(){
   if(G.counting) return;
   const song = cur();
   G.counting = true; G.countPhase = 'count'; G.countLeft = COUNTDOWN_SEC;
+  G.countT0 = performance.now();                 // 用真实时钟兜底，掉帧也不会把倒计时拖住
+  if(G.countTimer) clearTimeout(G.countTimer);
+  G.countTimer = setTimeout(()=>{ if(G.counting) finishCountdown(); }, (COUNTDOWN_SEC + GO_SEC)*1000 + 260);
   G.playing = false; G.paused = false; G.finished = false;
   G.pausedAt = startOffset();
   AudioEng.stopAll(); Orig.stop();          // 「重来」时别让上一局的声音继续响
@@ -2575,7 +2582,10 @@ function renderCountdown(){
 }
 function finishCountdown(){
   G.counting = false;
-  document.getElementById('countdown').classList.remove('on');
+  if(G.countTimer){ clearTimeout(G.countTimer); G.countTimer = 0; }
+  const cd = document.getElementById('countdown');
+  if(!cd.classList.contains('on')) return;       // 已经在打了，别重复开一局
+  cd.classList.remove('on');
   startSongNow();
 }
 
@@ -2588,6 +2598,7 @@ function startSongNow(){
   }
   G.offset = startOffset();
   G.t0 = (AudioEng.ctx ? AudioEng.ctx.currentTime : 0) + .12;
+  G.pw0 = performance.now();
   G.playing = true; G.paused = false; G.finished = false;
   G.counting = false;
   G.pausedAt = G.offset;
@@ -2621,6 +2632,7 @@ function resumeGame(){
   AudioEng.ensure();
   G.offset = G.pausedAt;
   G.t0 = AudioEng.ctx.currentTime + .1;
+  G.pw0 = performance.now();
   G.playing = true; G.paused = false; G.silentPause = false;
   if(G.useOrig) Orig.play(G.offset);
   document.getElementById('pause').classList.remove('on');
@@ -2710,16 +2722,27 @@ function updateHud(){
 
 /* ---------- 9. 主循环 ---------- */
 let lastTs = performance.now();
+let frameErr = 0;
 function frame(ts){
+  /* 任何一帧里抛错都不能让循环断掉，否则整局会僵在倒计时/画面不动 */
+  try{ frameBody(ts); }
+  catch(err){
+    frameErr++;
+    if(frameErr <= 5 && window.console) console.error('[PB] frame', err);
+  }
+  requestAnimationFrame(frame);
+}
+function frameBody(ts){
   const dt = Math.min(.05, (ts - lastTs)/1000); lastTs = ts;
   const t = nowT();
 
-  /* 倒计时由 rAF 驱动：切后台时 rAF 暂停，倒计时也自动停住，不会白白走完 */
+  /* 倒计时按真实时间走：即使掉帧 / 切后台，3 秒后也能准时开打 */
   if(G.counting){
-    G.countLeft -= dt;
-    if(G.countPhase === 'count' && G.countLeft <= 0){ G.countPhase = 'go'; G.countLeft = GO_SEC; }
+    const el = (performance.now() - G.countT0)/1000;
+    G.countPhase = el < COUNTDOWN_SEC ? 'count' : 'go';
+    G.countLeft = COUNTDOWN_SEC - el;              // 3.00 → 0，显示仍是 3/2/1
     renderCountdown();
-    if(G.countPhase === 'go' && G.countLeft <= 0) finishCountdown();
+    if(el >= COUNTDOWN_SEC + GO_SEC) finishCountdown();
   }
 
   if(G.playing && !G.paused && !G.finished){
@@ -2742,8 +2765,6 @@ function frame(ts){
   const totalT = secOf(cur().tail, cur()) - G.offset;
   const p = Math.min(1, Math.max(0, (t - G.offset) / Math.max(.1, totalT)));
   document.getElementById('progFill').style.width = (p*100)+'%';
-
-  requestAnimationFrame(frame);
 }
 
 /* ---------- 10. 交互 ---------- */
@@ -3038,7 +3059,10 @@ function bindUI(){
   document.getElementById('btnTut').onclick = openTut;
   document.getElementById('btnFull').onclick = toggleFull;
   document.getElementById('btnPause').onclick = ()=>{ if(G.counting) return; if(G.playing && !G.paused) pauseGame(); else if(G.paused) resumeGame(); };
-  document.getElementById('cdSkip').onclick = ()=>{ if(G.counting) finishCountdown(); };
+  document.getElementById('cdSkip').onclick = ()=>{
+    AudioEng.ensure();
+    if(G.counting || document.getElementById('countdown').classList.contains('on')) finishCountdown();
+  };
   document.getElementById('btnRestart').onclick = ()=>{ AudioEng.ensure(); startSong(); };
 
   document.getElementById('tutNext').onclick = ()=>{
