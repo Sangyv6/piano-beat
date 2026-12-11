@@ -902,7 +902,7 @@ body.rot90 .rotbadge{display:flex}
     <p><b>版权</b>：曲谱与录音版权归各原作者所有。本项目仅作个人学习与研究，不提供下载、不用于商业用途；封面为在线图片地址引用，不存本地副本。</p>
     <p><b>下架</b>：权利人如认为内容不妥，可在仓库 issue 留言，会尽快移除对应曲目。</p>
     <p><b>源码</b>：<a href="https://github.com/Sangyv6/piano-beat" target="_blank" rel="noopener noreferrer">github.com/Sangyv6/piano-beat</a></p>
-    <p class="sub" style="margin:16px 0 0;text-transform:none;letter-spacing:.02em">成绩、设置与收藏只保存在本机浏览器，不上传任何数据。</p>
+    <p class="sub" style="margin:16px 0 0;text-transform:none;letter-spacing:.02em">成绩、设置与收藏只保存在本机浏览器；页面仅统计访问量（Cloudflare Web Analytics，无 Cookie、不采集个人身份信息）。</p>
   </div>
 </div>
 
@@ -3891,7 +3891,7 @@ function init(){
    Cloudflare Web Analytics 的 token 在控制台「Web Analytics → 添加站点」里拿；
    Umami 自建或云版填 script 地址 + 网站 ID。两者留空则不加载任何第三方脚本。 */
 const ANALYTICS = {
-  cfBeacon: '',        // 例：'8f2c1d…'（cloudflareinsights 的 token）
+  cfBeacon: '9c67118e4ba4470782e46a5d305c954d',   // Cloudflare Web Analytics token（仅统计访问量，无 Cookie）
   umamiSrc: '',        // 例：'https://analytics.example.com/script.js'
   umamiId:  ''         // 例：'a1b2c3d4-…'（website id）
 };
