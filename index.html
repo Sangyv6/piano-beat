@@ -1254,7 +1254,7 @@ function ensureNotes(cb){
   });
 }
 
-/* 原声曲目（真实录音）排在最前，打开就能听歌 */
+/* 原声曲目（AI 生成）排在最前，打开就能听歌 */
 (window.AUDIOSONGS||[]).slice().reverse().forEach(m=>{
   if(!m || !m.notes || !m.notes.length) return;
   SONGS.unshift({ id:m.id, title:m.title, sub:m.sub, diff:m.diff, bpm:60, tail:m.sec,
@@ -3205,7 +3205,7 @@ function iosAudioHint(){
 
 /* 选曲页 */
 const SEL = { q:'', cat:'全部', diff:'全部', limit:0,
-  cats:['全部','收藏','最近','流行','电子','古典','中文','日语','欧美','动漫','游戏','影视','爵士'],
+  cats:['全部','收藏','最近','流行','电子','古典','中文','日语','欧美','动漫','游戏','影视'],
   diffs:['全部','入门','轻松','普通','挑战'] };
 /* 收藏 / 最近 / 单曲最高评级 */
 function storeGet(k, d){ try{ const v = localStorage.getItem(k); return v === null ? d : v; }catch(e){ return d; } }
