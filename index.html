@@ -912,8 +912,8 @@ body.rot90 .rotbadge{display:flex}
   <button id="rotOff">还 原</button>
 </div>
 
-<script src="assets/js/songs.js?v=20261211"></script>
-<script src="assets/js/audios.js?v=20261211"></script>
+<script src="assets/js/songs.js?v=20261212"></script>
+<script src="assets/js/audios.js?v=20261212"></script>
 <script>
 /* =========================================================
    琴键音游 v2
@@ -1225,7 +1225,7 @@ function hydrateSong(s){
 /* 谱面分片：曲库索引里只有元信息，每首的谱面放在 assets/js/lib/pXX.js
    点到哪首才加载哪一片（约 260KB / gzip 75KB），首屏不再拖 5MB */
 const PB_PARTS = {};
-function partURL(p){ return 'assets/js/lib/p' + String(p).padStart(2,'0') + '.js?v=20261211'; }
+function partURL(p){ return 'assets/js/lib/p' + String(p).padStart(2,'0') + '.js?v=20261212'; }
 function loadPart(p){
   if(p == null) return Promise.resolve();
   if(PB_PARTS[p]) return PB_PARTS[p];

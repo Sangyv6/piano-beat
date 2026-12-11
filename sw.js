@@ -2,13 +2,13 @@
    策略：页面导航 network-first（保证拿到新版，断网用缓存）；
          同源静态资源 cache-first（谱面分片/图片用过即缓存，离线可玩已加载曲目）。
    改版时把 CACHE 的版本号 +1，旧缓存会在 activate 时清掉。 */
-const CACHE = 'piano-beat-20261211-1';
+const CACHE = 'piano-beat-20261212-1';
 const CORE = [
   './',
   'index.html',
   'manifest.webmanifest',
-  'assets/js/songs.js?v=20261211',
-  'assets/js/audios.js?v=20261211',
+  'assets/js/songs.js?v=20261212',
+  'assets/js/audios.js?v=20261212',
   'assets/img/hero.jpg',
   'assets/img/icon-192.png',
   'assets/img/icon-512.png'
