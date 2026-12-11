@@ -1,0 +1,15 @@
+# 系统与编辑器产生的垃圾
+Thumbs.db
+desktop.ini
+.DS_Store
+*.tmp
+*.log
+*.bak
+
+# 旧版备份与临时目录（一律不进仓库）
+旧版/
+_new/
+_temp/
+
+# 本地预览产物
+*.local.*
