@@ -2,8 +2,10 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111a26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -754,6 +756,11 @@ body.rot90 .rotbadge{display:flex}
       <button class="ghost" id="btnRot">横屏</button>
       <button class="ghost" id="btnFull">全屏</button>
     </div>
+    <div class="dacts" style="border-top:0;margin-top:8px;padding-top:0">
+      <button class="ghost" id="btnSaveExp">导出存档</button>
+      <button class="ghost" id="btnSaveImp">导入存档</button>
+      <input type="file" id="saveFile" accept=".json,application/json" hidden>
+    </div>
     <button class="dabout" id="btnAbout2">关于 · 版权声明</button>
   </aside>
 
@@ -905,8 +912,8 @@ body.rot90 .rotbadge{display:flex}
   <button id="rotOff">还 原</button>
 </div>
 
-<script src="assets/js/songs.js"></script>
-<script src="assets/js/audios.js"></script>
+<script src="assets/js/songs.js?v=20261211"></script>
+<script src="assets/js/audios.js?v=20261211"></script>
 <script>
 /* =========================================================
    琴键音游 v2
@@ -1218,7 +1225,7 @@ function hydrateSong(s){
 /* 谱面分片：曲库索引里只有元信息，每首的谱面放在 assets/js/lib/pXX.js
    点到哪首才加载哪一片（约 260KB / gzip 75KB），首屏不再拖 5MB */
 const PB_PARTS = {};
-function partURL(p){ return 'assets/js/lib/p' + String(p).padStart(2,'0') + '.js'; }
+function partURL(p){ return 'assets/js/lib/p' + String(p).padStart(2,'0') + '.js?v=20261211'; }
 function loadPart(p){
   if(p == null) return Promise.resolve();
   if(PB_PARTS[p]) return PB_PARTS[p];
@@ -3935,6 +3942,72 @@ if(aboutEl){
     if(ev.key === 'Escape' && aboutEl.classList.contains('on')){ ev.preventDefault(); ev.stopPropagation(); closeAbout(); }
   }, true);
 }
+/* ---- 存档导出 / 导入（localStorage 里所有 pb_ 键） ---- */
+function exportSave(){
+  try{
+    const data = { app:'piano-beat', version:1, exportedAt:new Date().toISOString(), keys:{} };
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.indexOf('pb_') === 0) data.keys[k] = localStorage.getItem(k);
+    }
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    const d = new Date(), p = n => String(n).padStart(2,'0');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'piano-beat-save-' + d.getFullYear() + p(d.getMonth()+1) + p(d.getDate()) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=> URL.revokeObjectURL(a.href), 4000);
+    toast('存档已导出（' + Object.keys(data.keys).length + ' 项）');
+  }catch(e){ toast('导出失败：浏览器不允许'); }
+}
+function importSave(file){
+  if(!file) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const data = JSON.parse(String(rd.result || ''));
+      const keys = (data && data.app === 'piano-beat' && data.keys) ? data.keys : null;
+      if(!keys) throw new Error('bad file');
+      const names = Object.keys(keys).filter(k => k.indexOf('pb_') === 0 && typeof keys[k] === 'string');
+      if(!names.length) throw new Error('empty');
+      if(!confirm('导入将覆盖当前存档（成绩 / 收藏 / 设置，共 ' + names.length + ' 项），确定？')) return;
+      names.forEach(k => { try{ localStorage.setItem(k, keys[k]); }catch(e){} });
+      toast('存档已导入，正在刷新');
+      setTimeout(()=> location.reload(), 600);
+    }catch(e){ toast('导入失败：不是有效的存档文件'); }
+  };
+  rd.readAsText(file);
+}
+(function bindSave(){
+  const exp = document.getElementById('btnSaveExp');
+  const imp = document.getElementById('btnSaveImp');
+  const inp = document.getElementById('saveFile');
+  if(exp) exp.addEventListener('click', exportSave);
+  if(imp && inp) imp.addEventListener('click', ()=> inp.click());
+  if(inp) inp.addEventListener('change', ()=>{ importSave(inp.files && inp.files[0]); inp.value = ''; });
+})();
+
+/* ---- 本地报错日志：只存本机（pb_errlog，最多 20 条），随存档导出，
+        不上传。统计开启方法见 文档/功能实现与修改记录.md ---- */
+(function errLog(){
+  function push(kind, msg){
+    try{
+      const a = JSON.parse(localStorage.getItem('pb_errlog') || '[]');
+      a.push({ t:new Date().toISOString(), kind:kind, msg:String(msg || '').slice(0,300) });
+      localStorage.setItem('pb_errlog', JSON.stringify(a.slice(-20)));
+    }catch(e){}
+  }
+  window.addEventListener('error', ev=> push('error', ev.message));
+  window.addEventListener('unhandledrejection', ev=> push('promise', ev.reason && ev.reason.message || ev.reason));
+})();
+
+/* ---- PWA：离线缓存（仅 https / localhost；file:// 双击打开时跳过） ---- */
+if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+
 initAnalytics();
 
 window.addEventListener('DOMContentLoaded', init);
