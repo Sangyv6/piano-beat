@@ -47,14 +47,14 @@
 双击 `琴键.html`。若浏览器限制本地文件，在该目录起静态服务：
 
 ```powershell
-cd C:\Users\Lenovo\Desktop\网站\钢琴网站
+cd D:\GitHub\Projects\钢琴网站
 python -m http.server 8080     # http://localhost:8080/琴键.html
 ```
 
 发布（自动打包 html + assets）：
 
 ```powershell
-Set-Location -LiteralPath 'C:\Users\Lenovo\Desktop\网站\钢琴网站'
+Set-Location -LiteralPath 'D:\GitHub\Projects\钢琴网站'
 lark-cli apps +deploy --file-path ./琴键.html --app-id app_17kqnnv23pp
 lark-cli apps +release-get --app-id app_17kqnnv23pp --release-id <id>   # 轮询到 status=finished
 ```
@@ -74,7 +74,7 @@ lark-cli apps +release-get --app-id app_17kqnnv23pp --release-id <id>   # 轮询
 **版本管理**：本地已 `git init`（分支 `main`，含 `.gitignore`），远程是 GitHub **私有**仓库。日常三件套：
 
 ```powershell
-cd C:\Users\Lenovo\Desktop\网站\钢琴网站
+cd D:\GitHub\Projects\钢琴网站
 git add -A; git commit -m "改了什么"; git push
 ```
 
