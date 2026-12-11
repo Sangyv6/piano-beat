@@ -64,6 +64,13 @@ lark-cli apps +release-get --app-id app_17kqnnv23pp --release-id <id>   # 轮询
 - 发布时「4 reference(s) computed at run time」警告可忽略
 - 换 Vercel / Netlify / Nginx：上传 `琴键.html` + `assets\` 即可
 
+**GitHub Pages（备用访问口）**：仓库 `Sangyv6/piano-beat` 的 `main` 根目录已开启 Pages，线上 `https://sangyv6.github.io/piano-beat/`。
+
+- 根目录 `index.html` 是入口跳板：`location.replace('琴键.html')` + `<meta refresh>` 兜底，另带标题、描述与内联 SVG favicon（中文文件名不能直接当首页，必须有它）。
+- `.nojekyll` 必须留着，避免 Jekyll 过滤目录。
+- 推 `main` 即自动重建，约 40~60 秒生效；查状态 `https://api.github.com/repos/Sangyv6/piano-beat/pages/builds/latest`。
+- 国内访问偏慢（首次 3~10 秒），主力仍用 `doubao.link`，Pages 只作开源展示 / 备份。
+
 **发布前 4 步自检**（每次改完都跑一遍）：
 
 1. 文件齐全：`琴键.html`、`assets\js\{songs,audios}.js`、`assets\img\{hero,bg_*}.jpg` 共 11 个运行文件在位。
