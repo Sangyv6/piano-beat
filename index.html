@@ -394,7 +394,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
 .modal.sel{padding:0;background:var(--scrim);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .selpanel{width:min(1180px,94vw);max-height:90vh;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;
   padding:24px 26px 26px;border-radius:var(--r-xl);min-width:0;
-  background:var(--panel-solid);border:1px solid var(--line-2);box-shadow:0 30px 90px rgba(0,0,0,.55)}
+  background:var(--panel-solid);border:1px solid var(--line-2);
+  box-shadow:0 30px 90px rgba(0,0,0,.55),inset 0 -30px 26px -26px rgba(0,0,0,.55)}
 .selhead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);
   margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .selhead .selcnt{margin:0 0 0 auto;font-size:12px;letter-spacing:.1em;color:var(--ink-2);
@@ -440,7 +441,8 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
     background var(--dur) var(--ease),transform var(--dur) var(--ease)}
 .smore:hover{color:var(--ink);border-color:var(--accent);background:var(--surface)}
 .smore:active{transform:scale(.99)}
-.selgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:var(--sp-4)}
+.selgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-4)}
+@media (min-width:560px){ .selgrid{grid-template-columns:repeat(3,minmax(0,1fr))} }
 .scard{position:relative;border-radius:var(--r-md);overflow:hidden;cursor:pointer;aspect-ratio:16/10;
   border:1px solid var(--line);transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease),
     box-shadow var(--dur) var(--ease);background:#1a2534}
@@ -527,12 +529,41 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
 .cdfoot{width:100%;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:center}
 .cdfoot.hide{display:none}
 @media (max-width:640px){
-  .cdbox{padding:20px 18px;border-radius:var(--r-lg)}
-  .cdnum{font-size:clamp(64px,20vw,96px)}
-  .cdsong{font-size:17px}
-  .cdticks i{width:28px}
+  /* 手机竖屏：倒计时改成贴着上方的紧凑提示条，不再做成屏幕正中的大弹窗 */
+  .countdown{place-items:start center;padding:calc(14px + 5vh) 14px 14px;
+    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  .cdbox{width:min(330px,100%);padding:14px 16px 14px;border-radius:var(--r-lg);
+    box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .cdhead{padding-bottom:9px;margin-bottom:10px}
+  .cdstate{font-size:10.5px}
+  .cdnum{font-size:clamp(54px,17vw,74px);min-height:1em;
+    text-shadow:0 0 26px color-mix(in srgb,var(--accent) 55%,transparent),0 4px 16px rgba(0,0,0,.55)}
+  .cdnum.go{font-size:clamp(30px,7.5vw,44px);letter-spacing:.24em}
+  .cdticks{gap:7px;margin:8px 0 12px}
+  .cdticks i{width:26px;height:2px}
+  .cdsong{font-size:16px;letter-spacing:.1em}
+  .cdhint{font-size:11.5px;line-height:1.7;margin-top:6px}
+  .cdkeys{margin-top:9px}
+  .cdkeys b{min-width:32px;height:32px;font-size:11.5px}
+  .cdfoot{margin-top:12px;padding-top:11px}
+  .cdfoot .btn{min-height:40px;padding:0 26px;font-size:13px}
 }
 @media (hover:none) and (pointer:coarse){ .cdkeys b{min-width:36px;height:36px} }
+/* 矮屏（横屏手机 / 小平板横放）：倒计时压缩，避免面板顶满整屏 */
+@media (max-height:560px){
+  .cdbox{width:min(430px,100%);padding:14px 18px;border-radius:var(--r-lg)}
+  .cdhead{padding-bottom:8px;margin-bottom:8px}
+  .cdnum{font-size:clamp(44px,9vh,66px);min-height:1em}
+  .cdnum.go{font-size:clamp(26px,6vh,38px)}
+  .cdticks{margin:6px 0 10px}
+  .cdticks i{width:26px}
+  .cdsong{font-size:15px}
+  .cdhint{display:none}
+  .cdkeys{margin-top:6px;min-height:0}
+  .cdkeys b{min-width:28px;height:28px;font-size:11px}
+  .cdfoot{margin-top:10px;padding-top:9px}
+  .cdfoot .btn{min-height:36px;padding:0 24px;font-size:12.5px}
+}
 
 /* ---------- 横屏提示 ---------- */
 .rotate{position:absolute;inset:0;z-index:84;display:none;place-items:center;background:rgba(12,19,29,.90);
@@ -577,6 +608,9 @@ body.rot90 .rotbadge{display:flex}
   .titles .t{font-size:16px;letter-spacing:.26em}
   .topbar{padding:18px 30px 0}
 }
+@media (min-width:1400px){
+  .selgrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
 
 @media (max-width:640px){
   .selpanel{padding:18px 14px 20px;border-radius:var(--r-lg);min-width:0;overflow-x:hidden;
@@ -584,6 +618,7 @@ body.rot90 .rotbadge{display:flex}
   .selgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .seltools{gap:var(--sp-2)}
   .selq{flex:1 1 auto;min-width:0;width:100%;order:-1}
+  .seltools .randbtn,.seltools .impbtn{flex:1 1 0;padding:0 8px;font-size:11.5px;letter-spacing:0}
   .chips{width:100%}
   .selhead .selcnt{font-size:11px;letter-spacing:.04em}
   .dquick{gap:8px 10px}
@@ -599,6 +634,16 @@ body.rot90 .rotbadge{display:flex}
   .chips.scroll:not(.sub){
     -webkit-mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%);
     mask-image:linear-gradient(90deg,#000 0,#000 calc(100% - 22px),transparent 100%)}
+}
+/* 超窄屏（≤400px）：卡片改 4:3，给「原声」角标与曲名让出高度，避免文字叠在一起 */
+@media (max-width:400px){
+  .scard{aspect-ratio:4/3}
+  .scard .st{font-size:13px;bottom:27px}
+  .scard .sd{font-size:10px;letter-spacing:.04em}
+  .scard .sorig{font-size:9px;padding:2px 6px}
+  .scard .sl{font-size:9px;padding:2px 6px}
+  .scard .srk{font-size:9px;left:38px;padding:2px 6px}
+  .scard .sdel{left:38px}
 }
 /* 触屏设备加大可点击区域，不改原有宽度断点 */
 @media (hover:none) and (pointer:coarse){
