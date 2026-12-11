@@ -10,7 +10,7 @@
 
 - 从一张落键钢琴参考图出发，先做成钢琴模拟器，再改造成下落式音游；视觉元素、文案、素材均为项目自有。
 - 要解决的问题：想玩音游时不必装客户端、不必注册、不必等资源下载 —— 打开网页就能弹。
-- 形态：单文件纯前端（`琴键.html` + 同级 `assets\`），无框架、无构建、无后端，双击可运行，也可丢到任意静态托管。
+- 形态：单文件纯前端（`index.html` + 同级 `assets\`），无框架、无构建、无后端，双击可运行，也可丢到任意静态托管。
 
 ## 2. 功能定位
 
@@ -20,7 +20,7 @@
 | 技术 | 原生 JavaScript + Canvas + Web Audio；CSS token 体系 |
 | 内容 | 1439 首 = 1419 首 MIDI 曲库 + 12 首真实录音原声 + 8 首内置小样；支持导入 `.mid` 与本地音频自动生谱 |
 | 运行 | 双击即玩；键盘 / 触屏 / 鼠标；竖屏与伪横屏均适配 |
-| 交付 | 只需 `琴键.html` + `assets\`，相对位置不变 |
+| 交付 | 只需 `index.html` + `assets\`，相对位置不变 |
 
 **不是什么**：不是音乐播放器或曲谱编辑器，不提供账号、排行榜、云端存档；设置与记录都在浏览器本地（localStorage / IndexedDB）。
 
@@ -44,36 +44,37 @@
 
 ## 5. 怎么跑 / 怎么部署
 
-双击 `琴键.html`。若浏览器限制本地文件，在该目录起静态服务：
+双击 `index.html`。若浏览器限制本地文件，在该目录起静态服务：
 
 ```powershell
 cd D:\GitHub\Projects\钢琴网站
-python -m http.server 8080     # http://localhost:8080/琴键.html
+python -m http.server 8080     # http://localhost:8080/index.html
 ```
 
 发布（自动打包 html + assets）：
 
 ```powershell
 Set-Location -LiteralPath 'D:\GitHub\Projects\钢琴网站'
-lark-cli apps +deploy --file-path ./琴键.html --app-id app_17kqnnv23pp
+lark-cli apps +deploy --file-path ./index.html --app-id app_17kqnnv23pp
 lark-cli apps +release-get --app-id app_17kqnnv23pp --release-id <id>   # 轮询到 status=finished
 ```
 
 - app_id `app_17kqnnv23pp`，线上 `https://jcnvk5mjuc6p.doubao.link/app/app_17kqnnv23pp`
 - PowerShell 下用 `Set-Location …;`，**不要加 `2>&1`**，成败只看返回 JSON 的 `ok`
 - 发布时「4 reference(s) computed at run time」警告可忽略
-- 换 Vercel / Netlify / Nginx：上传 `琴键.html` + `assets\` 即可
+- 换 Vercel / Netlify / Nginx：上传 `index.html` + `assets\` 即可
 
 **GitHub Pages（备用访问口）**：仓库 `Sangyv6/piano-beat` 的 `main` 根目录已开启 Pages，线上 `https://sangyv6.github.io/piano-beat/`。
 
-- 根目录 `index.html` 是入口跳板：`location.replace('琴键.html')` + `<meta refresh>` 兜底，另带标题、描述与内联 SVG favicon（中文文件名不能直接当首页，必须有它）。
+- 根目录 `index.html` 就是游戏本体（原 `琴键.html` 已并入，不再有跳转中转），打开域名根即玩。
+- 中文文件名当不了首页，所以入口必须是 `index.html`；标题、描述、内联 SVG favicon 都在它 head 里。
 - `.nojekyll` 必须留着，避免 Jekyll 过滤目录。
 - 推 `main` 即自动重建，约 40~60 秒生效；查状态 `https://api.github.com/repos/Sangyv6/piano-beat/pages/builds/latest`。
 - 国内访问偏慢（首次 3~10 秒），主力仍用 `doubao.link`，Pages 只作开源展示 / 备份。
 
 **发布前 4 步自检**（每次改完都跑一遍）：
 
-1. 文件齐全：`琴键.html`、`assets\js\{songs,audios}.js`、`assets\img\{hero,bg_*}.jpg` 共 11 个运行文件在位。
+1. 文件齐全：`index.html`、`assets\js\{songs,audios}.js`、`assets\img\{hero,bg_*}.jpg` 共 11 个运行文件在位。
 2. 相对路径：html 内 10 条本地引用 + `songs.js` / `audios.js` 的 `assets/img/` 前缀全部存在。
 3. 语法与运行：`node --check` 两个 js；headless 打开封面页与 `?preview&song=60&t=9&lanes=6` 游戏页，控制台无 `Uncaught` / `404` / `Failed to load`。
 4. 发布：`+deploy` 返回 `ok` 后轮询 `+release-get` 到 `finished`，线上再点一遍「开始 → 随机一首」确认可玩。
@@ -91,7 +92,7 @@ git add -A; git commit -m "改了什么"; git push
 
 ```
 钢琴网站\
-├─ 琴键.html                     ← 唯一入口，双击即玩
+├─ index.html                     ← 唯一入口，双击即玩
 ├─ README.md                     ← 本文件
 ├─ assets\                       ← 运行依赖，部署必须随 html 一起
 │   ├─ js\  songs.js（曲库 5.3MB，自动生成） / audios.js（12 首原声）
@@ -114,20 +115,20 @@ git add -A; git commit -m "改了什么"; git push
 
 | 位置 | 放什么 | 不放什么 |
 | --- | --- | --- |
-| 根目录 | 只有 `琴键.html` 和 `README.md` | 临时稿、备份、截图、调试脚本 |
+| 根目录 | 只有 `index.html` 和 `README.md` | 临时稿、备份、截图、调试脚本 |
 | `assets\js\` | 运行时脚本 `songs.js`、`audios.js` | 构建脚本、旧版曲库、`.bak` |
 | `assets\img\` | 运行时图片 `hero.jpg`、`bg_*.jpg` | 未压缩原图、参考图、生成废稿 |
 | `文档\` | 三份 MD + `截图\` | 过程稿、旧版说明、过期截图、调试页 |
 
-新增文件先判断「页面运行要不要它」：要 → 进 `assets\js\` 或 `assets\img\` 并在 `琴键.html` 里引用；不要但值得留 → 放 `文档\`；其余不留。
+新增文件先判断「页面运行要不要它」：要 → 进 `assets\js\` 或 `assets\img\` 并在 `index.html` 里引用；不要但值得留 → 放 `文档\`；其余不留。
 
 ### 7.2 移动或改名要同步三条引用链
 
-1. `琴键.html` 的 `<script src>`、`<img src>`、CSS `url()`；
+1. `index.html` 的 `<script src>`、`<img src>`、CSS `url()`；
 2. `assets\js\songs.js`、`audios.js` 里的 `assets/img/bg_*.jpg`（1304 + 12 处，重新生成曲库也要用这个前缀）；
 3. 三份 MD 的路径描述与目录树。
 
-自检：`node --check` 两个 js；`琴键.html` 里每个相对路径 `Test-Path` 为真；headless 开封面页与游戏页，控制台无 `404` / `Failed to load`。
+自检：`node --check` 两个 js；`index.html` 里每个相对路径 `Test-Path` 为真；headless 开封面页与游戏页，控制台无 `404` / `Failed to load`。
 
 ### 7.3 每次收尾固定动作（桑榆的习惯）
 
@@ -139,4 +140,4 @@ git add -A; git commit -m "改了什么"; git push
 
 ### 7.4 部署前提
 
-部署只需 `琴键.html` + `assets\`，相对位置不变；`README.md`、`文档\` 不打包。
+部署只需 `index.html` + `assets\`，相对位置不变；`README.md`、`文档\` 不打包。
