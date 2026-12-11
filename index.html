@@ -616,6 +616,36 @@ body.rot90 .rotbadge{display:flex}
   input[type=range]::-webkit-slider-thumb{width:20px;height:20px}
   input[type=range]::-moz-range-thumb{width:18px;height:18px}
 }
+/* ---------- 版权小字条 / 关于面板 ---------- */
+.crline{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:2;
+  text-align:center;font-size:11.5px;line-height:1.6;letter-spacing:.02em;color:var(--faint);
+  text-shadow:0 1px 3px rgba(0,0,0,.6);user-select:none;-webkit-user-select:none}
+.crline .crbtn{appearance:none;background:none;border:0;padding:0 2px;font:inherit;color:inherit;
+  cursor:pointer;text-decoration:underline;text-underline-offset:2px;text-decoration-color:rgba(240,246,253,.3)}
+.crline .crbtn:hover,.crline .crbtn:focus-visible{color:var(--ink-2);text-decoration-color:rgba(240,246,253,.6)}
+.dabout{margin:2px 0 0;padding:10px 0 4px;appearance:none;background:none;border:0;width:100%;
+  font:inherit;font-size:12px;color:var(--faint);cursor:pointer;text-align:center;
+  border-top:1px solid var(--line)}
+.dabout:hover{color:var(--ink-2)}
+.about{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:18px;
+  background:var(--scrim);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  opacity:0;visibility:hidden;transition:opacity .24s ease,visibility .24s}
+.about.on{opacity:1;visibility:visible}
+.aboutbox{position:relative;width:min(520px,100%);max-height:min(80vh,660px);overflow:auto;padding:24px 22px 20px;
+  border-radius:16px;background:#131c26;border:1px solid var(--line);
+  box-shadow:0 26px 64px rgba(0,0,0,.55);color:var(--ink-2);font-size:13.5px;line-height:1.78;
+  transform:translateY(8px) scale(.985);transition:transform .24s ease}
+.about.on .aboutbox{transform:none}
+.aboutbox h2{margin:0 0 2px;font-size:16px;font-weight:600;letter-spacing:.08em;color:var(--ink)}
+.aboutbox .sub{margin:0 0 14px;font-size:11.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+.aboutbox p{margin:0 0 10px}
+.aboutbox b{color:var(--ink);font-weight:600}
+.aboutbox a{color:#9fc4ee;text-decoration:none}
+.aboutbox a:hover{text-decoration:underline}
+.aboutx{position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:8px;padding:0;
+  appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink-3);
+  font-size:14px;line-height:1;cursor:pointer}
+.aboutx:hover{color:var(--ink);border-color:var(--line-2)}
 </style>
 </head>
 <body>
@@ -698,6 +728,7 @@ body.rot90 .rotbadge{display:flex}
       <button class="ghost" id="btnRot">横屏</button>
       <button class="ghost" id="btnFull">全屏</button>
     </div>
+    <button class="dabout" id="btnAbout2">关于 · 版权声明</button>
   </aside>
 
   <!-- 教程 -->
@@ -831,6 +862,22 @@ body.rot90 .rotbadge{display:flex}
       <div class="loadbar" id="loadbar"><i></i></div>
     </div>
     <span id="introSub" hidden></span>
+    <div class="crline">个人学习项目 · 曲谱版权归原作者 · <button class="crbtn" id="btnAbout">关于</button></div>
+  </div>
+</div>
+
+<!-- 关于 / 版权 -->
+<div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+  <div class="aboutbox">
+    <button class="aboutx" id="aboutClose" aria-label="关闭">✕</button>
+    <h2 id="aboutTitle">关于 · 版权</h2>
+    <p class="sub">琴键 · PIANO BEAT</p>
+    <p>个人学习项目：用原生 JavaScript + Canvas + Web Audio 手写的下落式音乐游戏，无框架、无构建、无后端，打开网页即玩。</p>
+    <p><b>曲库</b>：1419 首 MIDI 谱面整理自公开资源（公有领域曲库、社区 MIDI 站、开源语料库），另有 12 首原声与 8 首内置小样。</p>
+    <p><b>版权</b>：曲谱与录音版权归各原作者所有。本项目仅作个人学习与研究，不提供下载、不用于商业用途；封面为在线图片地址引用，不存本地副本。</p>
+    <p><b>下架</b>：权利人如认为内容不妥，可在仓库 issue 留言，会尽快移除对应曲目。</p>
+    <p><b>源码</b>：<a href="https://github.com/Sangyv6/piano-beat" target="_blank" rel="noopener noreferrer">github.com/Sangyv6/piano-beat</a></p>
+    <p class="sub" style="margin:16px 0 0;text-transform:none;letter-spacing:.02em">成绩、设置与收藏只保存在本机浏览器，不上传任何数据。</p>
   </div>
 </div>
 
@@ -3757,6 +3804,64 @@ function init(){
   }
   requestAnimationFrame(frame);
 }
+/* ---------------- 关于面板 & 统计占位 ---------------- */
+/* 统计默认关闭：把下面三项填上值，刷新即生效，不需要改别的地方。
+   Cloudflare Web Analytics 的 token 在控制台「Web Analytics → 添加站点」里拿；
+   Umami 自建或云版填 script 地址 + 网站 ID。两者留空则不加载任何第三方脚本。 */
+const ANALYTICS = {
+  cfBeacon: '',        // 例：'8f2c1d…'（cloudflareinsights 的 token）
+  umamiSrc: '',        // 例：'https://analytics.example.com/script.js'
+  umamiId:  ''         // 例：'a1b2c3d4-…'（website id）
+};
+
+function initAnalytics(){
+  try{
+    if(ANALYTICS.cfBeacon && !document.querySelector('script[data-cf-beacon]')){
+      const s = document.createElement('script');
+      s.defer = true;
+      s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      s.setAttribute('data-cf-beacon', JSON.stringify({ token: ANALYTICS.cfBeacon }));
+      document.head.appendChild(s);
+    }
+    if(ANALYTICS.umamiSrc && ANALYTICS.umamiId && !document.querySelector('script[data-website-id]')){
+      const s = document.createElement('script');
+      s.defer = true;
+      s.src = ANALYTICS.umamiSrc;
+      s.setAttribute('data-website-id', ANALYTICS.umamiId);
+      document.head.appendChild(s);
+    }
+  }catch(e){}
+}
+
+const aboutEl = document.getElementById('about');
+let aboutPrevFocus = null;
+function openAbout(){
+  if(!aboutEl || aboutEl.classList.contains('on')) return;
+  aboutPrevFocus = document.activeElement;
+  aboutEl.classList.add('on');
+  const btn = document.getElementById('aboutClose');
+  if(btn) setTimeout(()=> btn.focus({ preventScroll:true }), 60);
+}
+function closeAbout(){
+  if(!aboutEl || !aboutEl.classList.contains('on')) return;
+  aboutEl.classList.remove('on');
+  if(aboutPrevFocus && aboutPrevFocus.focus) aboutPrevFocus.focus({ preventScroll:true });
+  aboutPrevFocus = null;
+}
+['btnAbout','btnAbout2'].forEach(id=>{
+  const b = document.getElementById(id);
+  if(b) b.addEventListener('click', ev=>{ ev.stopPropagation(); openAbout(); });
+});
+if(aboutEl){
+  const x = document.getElementById('aboutClose');
+  if(x) x.addEventListener('click', closeAbout);
+  aboutEl.addEventListener('click', ev=>{ if(ev.target === aboutEl) closeAbout(); });
+  window.addEventListener('keydown', ev=>{
+    if(ev.key === 'Escape' && aboutEl.classList.contains('on')){ ev.preventDefault(); ev.stopPropagation(); closeAbout(); }
+  }, true);
+}
+initAnalytics();
+
 window.addEventListener('DOMContentLoaded', init);
 </script>
 </body>
