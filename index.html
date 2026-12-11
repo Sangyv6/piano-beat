@@ -498,71 +498,41 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;
 .kinds .k2{width:14px;height:44px;border-radius:7px;background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 45%,transparent),var(--accent));box-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
 .kinds .k3{width:14px;height:44px;border-radius:7px;transform:rotate(18deg);background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 40%,transparent),var(--accent));box-shadow:0 0 14px color-mix(in srgb,var(--accent) 55%,transparent)}
 
-/* ---------- 开局倒计时：选曲后先给 3 秒准备 ---------- */
-.countdown{position:absolute;inset:0;z-index:56;display:grid;place-items:center;padding:18px;
-  background:var(--scrim);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  opacity:0;visibility:hidden;transition:opacity .32s var(--ease),visibility 0s linear .32s}
-.countdown.on{opacity:1;visibility:visible;transition:opacity .32s var(--ease),visibility 0s}
-.cdbox{width:min(420px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;
-  padding:26px 24px 22px;border-radius:var(--r-xl);
-  background:var(--panel-solid);border:1px solid var(--line-2);box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.cdhead{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);width:100%;
-  padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
-.cdstate{font-size:11px;letter-spacing:.12em;color:var(--ink-3);white-space:nowrap}
-.cdnum{font-family:var(--serif);font-weight:300;line-height:1.1;font-size:clamp(76px,15vw,116px);
-  letter-spacing:.04em;color:#fff;min-height:1.1em;
-  text-shadow:0 0 36px color-mix(in srgb,var(--accent) 60%,transparent),0 6px 24px rgba(0,0,0,.6)}
-.cdnum.go{font-size:clamp(36px,8vw,60px);letter-spacing:.28em;color:var(--accent)}
-.cdnum.tick{animation:cdTick .34s var(--ease)}
-@keyframes cdTick{from{transform:scale(1.16);opacity:.35}to{transform:scale(1);opacity:1}}
-.cdticks{display:flex;gap:8px;margin:12px 0 20px}
-.cdticks i{width:34px;height:3px;border-radius:2px;background:rgba(255,255,255,.20);
-  transition:background var(--dur) var(--ease),box-shadow var(--dur) var(--ease)}
-.cdticks i.on{background:var(--accent);box-shadow:0 0 12px var(--accent)}
-.cdsong{font-family:var(--serif);font-size:19px;letter-spacing:.12em;color:var(--ink);max-width:100%;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cdhint{font-size:12px;line-height:1.8;letter-spacing:.06em;color:var(--ink-2);margin-top:8px}
-.cdkeys{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:14px;min-height:30px;
-  align-items:center;font-size:11px;letter-spacing:.14em;color:var(--ink-3)}
-.cdkeys b{min-width:30px;height:30px;padding:0 8px;border-radius:var(--r-sm);display:grid;place-items:center;
-  font-size:12px;font-weight:500;letter-spacing:.04em;color:var(--ink-2);background:var(--surface);border:1px solid var(--line-2)}
-.cdfoot{width:100%;margin-top:22px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:center}
-.cdfoot.hide{display:none}
-@media (max-width:640px){
-  /* 手机竖屏：倒计时改成贴着上方的紧凑提示条，不再做成屏幕正中的大弹窗 */
-  .countdown{place-items:start center;padding:calc(14px + 5vh) 14px 14px;
-    backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-  .cdbox{width:min(330px,100%);padding:14px 16px 14px;border-radius:var(--r-lg);
-    box-shadow:0 18px 50px rgba(0,0,0,.45)}
-  .cdhead{padding-bottom:9px;margin-bottom:10px}
-  .cdstate{font-size:10.5px}
-  .cdnum{font-size:clamp(54px,17vw,74px);min-height:1em;
-    text-shadow:0 0 26px color-mix(in srgb,var(--accent) 55%,transparent),0 4px 16px rgba(0,0,0,.55)}
-  .cdnum.go{font-size:clamp(30px,7.5vw,44px);letter-spacing:.24em}
-  .cdticks{gap:7px;margin:8px 0 12px}
-  .cdticks i{width:26px;height:2px}
-  .cdsong{font-size:16px;letter-spacing:.1em}
-  .cdhint{font-size:11.5px;line-height:1.7;margin-top:6px}
-  .cdkeys{margin-top:9px}
-  .cdkeys b{min-width:32px;height:32px;font-size:11.5px}
-  .cdfoot{margin-top:12px;padding-top:11px}
-  .cdfoot .btn{min-height:40px;padding:0 26px;font-size:13px}
+/* ---------- 开局倒计时：直接叠在演奏画面上，只留一个会呼吸的数字 ---------- */
+.countdown{position:absolute;inset:0;z-index:56;display:grid;place-items:center;
+  pointer-events:none;opacity:0;transition:opacity .26s var(--ease)}
+.countdown.on{opacity:1}
+.cdwrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:24px;transform:translateY(-7%)}
+.cdwrap::before{content:'';position:absolute;left:50%;top:50%;width:min(78vw,620px);height:min(78vw,620px);
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(6,10,16,.40),rgba(6,10,16,.16) 46%,rgba(6,10,16,0) 70%)}
+.cdnum{font-family:var(--serif);font-weight:300;line-height:1;font-size:clamp(110px,19vw,196px);
+  letter-spacing:.02em;color:#fff;opacity:.95;min-width:1ch;text-align:center;
+  text-shadow:0 0 46px color-mix(in srgb,var(--accent) 52%,transparent),
+              0 0 120px color-mix(in srgb,var(--accent) 24%,transparent),
+              0 10px 34px rgba(0,0,0,.6);
+  transition:opacity .2s linear,transform .2s var(--ease)}
+.cdnum.out{opacity:0;transform:scale(1.14)}
+.cdnum.tick{animation:cdTick .52s cubic-bezier(.16,1,.3,1)}
+@keyframes cdTick{
+  0%{transform:scale(1.24);opacity:.12}
+  55%{opacity:.96}
+  100%{transform:scale(1);opacity:.95}
 }
-@media (hover:none) and (pointer:coarse){ .cdkeys b{min-width:36px;height:36px} }
-/* 矮屏（横屏手机 / 小平板横放）：倒计时压缩，避免面板顶满整屏 */
+.cdticks{display:flex;gap:10px}
+.cdticks i{width:44px;height:2px;border-radius:2px;background:rgba(255,255,255,.16);
+  transition:background .34s var(--ease),box-shadow .34s var(--ease)}
+.cdticks i.on{background:var(--accent);box-shadow:0 0 16px color-mix(in srgb,var(--accent) 70%,transparent)}
+@media (max-width:640px){
+  .cdwrap{gap:18px;transform:translateY(-12%)}
+  .cdnum{font-size:clamp(96px,30vw,150px)}
+  .cdticks{gap:8px}
+  .cdticks i{width:30px}
+}
 @media (max-height:560px){
-  .cdbox{width:min(430px,100%);padding:14px 18px;border-radius:var(--r-lg)}
-  .cdhead{padding-bottom:8px;margin-bottom:8px}
-  .cdnum{font-size:clamp(44px,9vh,66px);min-height:1em}
-  .cdnum.go{font-size:clamp(26px,6vh,38px)}
-  .cdticks{margin:6px 0 10px}
+  .cdwrap{gap:12px;transform:translateY(-4%)}
+  .cdnum{font-size:clamp(72px,16vh,120px)}
   .cdticks i{width:26px}
-  .cdsong{font-size:15px}
-  .cdhint{display:none}
-  .cdkeys{margin-top:6px;min-height:0}
-  .cdkeys b{min-width:28px;height:28px;font-size:11px}
-  .cdfoot{margin-top:10px;padding-top:9px}
-  .cdfoot .btn{min-height:36px;padding:0 24px;font-size:12.5px}
 }
 
 /* ---------- 横屏提示 ---------- */
@@ -846,19 +816,11 @@ body.rot90 .rotbadge{display:flex}
     </div>
   </div>
 
-  <!-- 开局倒计时：选曲后先给 3 秒准备，再让琴块从画面顶端缓缓落下 -->
+  <!-- 开局倒计时：直接叠在演奏画面上，只留一个会呼吸的数字，结束后琴块自动落下 -->
   <div class="countdown" id="countdown" aria-live="polite">
-    <div class="cdbox">
-      <div class="cdhead">
-        <span class="dtitle">准 备</span>
-        <span class="cdstate" id="cdState">即将开始</span>
-      </div>
+    <div class="cdwrap">
       <div class="cdnum" id="cdNum">3</div>
       <div class="cdticks" id="cdTicks"><i class="on"></i><i class="on"></i><i class="on"></i></div>
-      <div class="cdsong" id="cdSong"></div>
-      <div class="cdhint" id="cdHint"></div>
-      <div class="cdkeys" id="cdKeys"></div>
-      <div class="cdfoot" id="cdFoot"><button class="btn" id="cdSkip">跳过准备</button></div>
     </div>
   </div>
 
@@ -2541,7 +2503,6 @@ function startSong(autoplay){
 }
 function startCountdown(){
   if(G.counting) return;
-  const song = cur();
   G.counting = true; G.countPhase = 'count'; G.countLeft = COUNTDOWN_SEC;
   G.countT0 = performance.now();                 // 用真实时钟兜底，掉帧也不会把倒计时拖住
   if(G.countTimer) clearTimeout(G.countTimer);
@@ -2550,34 +2511,29 @@ function startCountdown(){
   G.pausedAt = startOffset();
   AudioEng.stopAll(); Orig.stop();          // 「重来」时别让上一局的声音继续响
   resetRound();
-  document.getElementById('cdSong').textContent = song.title;
-  document.getElementById('cdHint').textContent = '琴块将从画面上方缓缓落下 · ' +
-    (G.input === 'key' ? '按对应键位接住' : '点按对应轨道接住');
-  document.getElementById('cdKeys').innerHTML = G.input === 'key'
-    ? KEYMAP_LABEL[G.lanes].map(k=>'<b>'+k+'</b>').join('')
-    : (G.lanes + ' 轨 · 触屏');
-  document.getElementById('cdFoot').classList.remove('hide');
+  const num = document.getElementById('cdNum');
+  num.classList.remove('out','tick');
+  num.textContent = COUNTDOWN_SEC;
+  document.querySelectorAll('#cdTicks i').forEach(x=> x.classList.add('on'));
   document.getElementById('countdown').classList.add('on');
   renderCountdown();
 }
+/* 倒计时只显示数字 + 三格短线，位于画面中部，结束后淡出、琴块自动落下 */
 function renderCountdown(){
   const num = document.getElementById('cdNum');
-  const state = document.getElementById('cdState');
   const ticks = document.querySelectorAll('#cdTicks i');
-  if(G.countPhase === 'go'){
-    num.textContent = '开 始'; num.classList.add('go'); num.classList.remove('tick');
-    state.textContent = '演奏中';
+  if(G.countPhase === 'go'){                     // 「开始」的很短一段：数字淡出，不打断视线
+    if(num.textContent !== '') num.textContent = '';
+    num.classList.add('out');
     ticks.forEach(x=> x.classList.remove('on'));
-    document.getElementById('cdFoot').classList.add('hide');
     return;
   }
-  num.classList.remove('go');
+  num.classList.remove('out');
   const n = Math.max(1, Math.ceil(G.countLeft));
   if(num.textContent !== String(n)){
     num.textContent = n;
     num.classList.remove('tick'); void num.offsetWidth; num.classList.add('tick');
   }
-  state.textContent = '倒计时 · ' + n + ' 秒';
   ticks.forEach((x,i)=> x.classList.toggle('on', i < n));
 }
 function finishCountdown(){
@@ -3059,10 +3015,6 @@ function bindUI(){
   document.getElementById('btnTut').onclick = openTut;
   document.getElementById('btnFull').onclick = toggleFull;
   document.getElementById('btnPause').onclick = ()=>{ if(G.counting) return; if(G.playing && !G.paused) pauseGame(); else if(G.paused) resumeGame(); };
-  document.getElementById('cdSkip').onclick = ()=>{
-    AudioEng.ensure();
-    if(G.counting || document.getElementById('countdown').classList.contains('on')) finishCountdown();
-  };
   document.getElementById('btnRestart').onclick = ()=>{ AudioEng.ensure(); startSong(); };
 
   document.getElementById('tutNext').onclick = ()=>{
