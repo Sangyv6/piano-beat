@@ -38,7 +38,7 @@
 ## 目录
 
 ```
-钢琴网站\
+piano-beat\
 ├─ index.html            ← 唯一入口，双击即玩（内联全部 CSS / JS）
 ├─ manifest.webmanifest / sw.js  ← PWA 清单与离线缓存（https 下生效）
 ├─ LICENSE               ← 许可说明（自有代码与第三方素材分开）
